@@ -577,25 +577,19 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
         FONTSTYPE = config.ArabicSavior.fonts.value
         if not FONTSTYPE or not os.path.isfile(FONTSTYPE):
             raise IOError("Selected Arabic font was not found")
-        for alias in ("ArabicFont", "Regular"):
-            try:
-                addFont(FONTSTYPE, alias, 100, 1)
-            except Exception:
-                try:
-                    addFont(FONTSTYPE, alias, 100)
-                except Exception:
-                    pass
-        self._refresh_widgets_font("ArabicFont", 24)
-        logdata("activate", "Arabic font applied live: %s" % FONTSTYPE)
+        addFont(FONTSTYPE, "ArabicFont", 100, 1)
+        self.updatePreview()
+        logdata("activate", "Arabic font applied: %s" % FONTSTYPE)
 
     def activate(self):
         try:
             if config.ArabicSavior.active.value:
+                _set_plugin_active_state(True, config.ArabicSavior.fonts.value)
                 self.applyFont()
                 self["preview_caption"].setText(_("تم تفعيل البلجن والخط المختار"))
             else:
                 _set_plugin_active_state(False)
-                self._refresh_widgets_font("Regular", 24)
+                self.updatePreview()
                 self["preview_caption"].setText(_("تم تعطيل عمل البلجن"))
         except Exception as error:
             logdata("activate", error)
@@ -713,25 +707,9 @@ def _set_plugin_active_state(enabled, font_path=None):
     if enabled:
         selected = font_path or config.ArabicSavior.fonts.value
         if selected and os.path.isfile(selected):
-            for alias in ("ArabicFont", "Regular"):
-                try:
-                    addFont(selected, alias, 100, 1)
-                except Exception:
-                    try:
-                        addFont(selected, alias, 100)
-                    except Exception:
-                        pass
-    else:
-        default_font = DEFAULTFont if DEFAULTFont and os.path.isfile(DEFAULTFont) else None
-        if default_font:
-            for alias in ("ArabicFont", "Regular"):
-                try:
-                    addFont(default_font, alias, 100, 1)
-                except Exception:
-                    try:
-                        addFont(default_font, alias, 100)
-                    except Exception:
-                        pass
+            addFont(selected, "ArabicFont", 100, 1)
+    elif DEFAULTFont and os.path.isfile(DEFAULTFont):
+        addFont(DEFAULTFont, "ArabicFont", 100, 1)
 
 def panic(session, **kwargs):
     global FONTSTYPE
@@ -768,16 +746,12 @@ def sessionstart(reason, session=None, **kwargs):
                 logdata("sessionstart keymap", error)
         if config.ArabicSavior.active.value:
             try:
-                _set_plugin_active_state(True, config.ArabicSavior.fonts.value)
-                logdata("sessionstart", "Arabic font activated")
+                selected = config.ArabicSavior.fonts.value
+                if selected and os.path.isfile(selected):
+                    addFont(selected, "ArabicFont", 100, 1)
+                    logdata("sessionstart", "Arabic font activated")
             except Exception as error:
                 logdata("sessionstart font", error)
-        else:
-            try:
-                _set_plugin_active_state(False)
-                logdata("sessionstart", "ArabicSavior disabled")
-            except Exception as error:
-                logdata("sessionstart disable", error)
 
 
 def Plugins(**kwargs):
