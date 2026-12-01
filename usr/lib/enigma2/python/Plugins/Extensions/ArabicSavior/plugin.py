@@ -37,7 +37,7 @@ except Exception:
 PLUGINPATH = resolveFilename(SCOPE_PLUGINS, "Extensions/ArabicSavior")
 FONTSDIR = os.path.join(PLUGINPATH, "fonts")
 FONT_SELECTION_FILE = "/etc/enigma2/ArabicSavior-font.txt"
-PREVIEW_TEXT = _(u"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+PREVIEW_TEXT = _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
 PREVIEW_ALIAS = "ArabicSaviorPreview"
 
 
@@ -202,7 +202,7 @@ def _build_setup_skin():
     config_font = max(22, int(32 * scale * (ref_h / 1080.0)))
     preview_font = max(54, int(104 * scale * (ref_h / 1080.0)))
     button_font = max(28, int(40 * scale * (ref_h / 1080.0)))
-    return '''<screen name="ArabicSaviorSetup" position="0,0" size="%d,%d" title="منقذ اللغة العربية" backgroundColor="#16000000" flags="wfNoBorder">
+    skin = '''<screen name="ArabicSaviorSetup" position="0,0" size="%d,%d" title="منقذ اللغة العربية" backgroundColor="#16000000" flags="wfNoBorder">
 <widget name="brand" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#FFFFFF" backgroundColor="#16000000" transparent="1" valign="center" zPosition="1" />
 <widget name="version" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#9BB0C7" backgroundColor="#16000000" transparent="1" valign="center" zPosition="1" />
 <widget name="clock" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#FFFFFF" backgroundColor="#16000000" transparent="1" halign="right" valign="center" zPosition="1" />
@@ -237,6 +237,12 @@ def _build_setup_skin():
         button_margin + (button_w + button_gap) * 3, button_y, button_w, button_h, button_font
     )
 
+    if DreamOS():
+        import re
+        def clean_list_widget(match):
+            return re.sub(r' (?:font|secondfont|selectionColor)="[^"]*"', '', match.group(0))
+        skin = re.sub(r'<widget name="(?:config|list)"[^>]*>', clean_list_widget, skin)
+    return skin
 
 
 class KeyCaptureScreen(Screen):
@@ -249,7 +255,7 @@ class KeyCaptureScreen(Screen):
         self.skin = '''<screen position="center,center" size="%d,%d" title="اضغط الزر المراد تعيينه" backgroundColor="#E5232C37" flags="wfNoBorder">
 <widget name="label" position="10,10" size="%d,%d" font="Regular;%d" foregroundColor="#00FFFFFF" halign="center" valign="center" />
 </screen>''' % (win_w, win_h, win_w - 20, win_h - 20, max(18, int(27 * scale)))
-        self["label"] = Label(_(u"اضغط أي زر من الريموت ..."))
+        self["label"] = Label(_("اضغط أي زر من الريموت ..."))
         self.key_caught = False
         self["actions"] = ActionMap(["SetupActions", "WizardActions", "MenuActions"], {
             "cancel": self.close,
@@ -322,21 +328,21 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
         self.configChanged = False
         ConfigListScreen.__init__(self, [])
 
-        self["brand"] = Label(_(u"منقذ اللغة العربية"))
+        self["brand"] = Label(_("منقذ اللغة العربية"))
         self["version"] = Label(_("Version %s") % VER)
         self["clock"] = Label("")
         self["date"] = Label("")
-        self["paneltitle"] = Label(_(u"إعدادات المنقذ العربي"))
+        self["paneltitle"] = Label(_("إعدادات المنقذ العربي"))
         self["preview"] = Label(PREVIEW_TEXT)
-        self["preview_caption"] = Label(_(u"معاينة الخط العربي المختار"))
-        self["key_red"] = StaticText(_(u"إلغاء"))
-        self["key_green"] = StaticText(_(u"حفظ"))
-        self["key_yellow"] = StaticText(_(u"تفعيل"))
-        self["key_blue"] = StaticText(_(u"الإنترنت"))
+        self["preview_caption"] = Label(_("معاينة الخط العربي المختار"))
+        self["key_red"] = StaticText(_("إلغاء"))
+        self["key_green"] = StaticText(_("حفظ"))
+        self["key_yellow"] = StaticText(_("تفعيل"))
+        self["key_blue"] = StaticText(_("الإنترنت"))
 
-        self.system_action = ConfigSelection(default="scan", choices=[("scan", _(u"بحث"))])
-        self.online_action = ConfigSelection(default="online", choices=[("online", _(u"تصفح"))])
-        self.capture_action = ConfigSelection(default="capture", choices=[("capture", _(u"تعيين"))])
+        self.system_action = ConfigSelection(default="scan", choices=[("scan", _("بحث"))])
+        self.online_action = ConfigSelection(default="online", choices=[("online", _("تصفح"))])
+        self.capture_action = ConfigSelection(default="capture", choices=[("capture", _("تعيين"))])
         self.set_active = None
         self.set_updateonline = None
         self.set_keyname_enable = None
@@ -345,7 +351,7 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
         self.online_entry = None
         self.capture_entry = None
 
-        self["actions"] = ActionMap(["OkCancelActions", "ColorActions", "DirectionActions"], {
+        self["actions"] = ActionMap(["OkCancelActions", "SetupActions", "ColorActions", "DirectionActions"], {
             "cancel": self.keyClose,
             "red": self.keyClose,
             "green": self.keySave,
@@ -354,7 +360,7 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
             "left": self.keyLeft,
             "right": self.keyRight,
             "ok": self.openSelectedAction
-        }, -1)
+        }, -2)
 
         self.set_active_value = config.ArabicSavior.active.value
         self.set_keyname_value = config.ArabicSavior.keyname.value
@@ -379,6 +385,9 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
         self.onClose.append(self.stopClock)
         self.updatePreview()
 
+    def keyOk(self):
+        self.openSelectedAction()
+
     def startClock(self):
         self.updateClock()
         try:
@@ -394,30 +403,30 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
 
     def updateClock(self):
         now = datetime.now()
-        weekdays = [_(u"الاثنين"), _(u"الثلاثاء"), _(u"الأربعاء"), _(u"الخميس"), _(u"الجمعة"), _(u"السبت"), _(u"الأحد")]
-        months = [_(u"يناير"), _(u"فبراير"), _(u"مارس"), _(u"أبريل"), _(u"مايو"), _(u"يونيو"), _(u"يوليو"), _(u"أغسطس"), _(u"سبتمبر"), _(u"أكتوبر"), _(u"نوفمبر"), _(u"ديسمبر")]
+        weekdays = [_("الاثنين"), _("الثلاثاء"), _("الأربعاء"), _("الخميس"), _("الجمعة"), _("السبت"), _("الأحد")]
+        months = [_("يناير"), _("فبراير"), _("مارس"), _("أبريل"), _("مايو"), _("يونيو"), _("يوليو"), _("أغسطس"), _("سبتمبر"), _("أكتوبر"), _("نوفمبر"), _("ديسمبر")]
         self["clock"].setText(now.strftime("%H:%M"))
-        self["date"].setText(u"%s %d %s %d" % (weekdays[now.weekday()], now.day, months[now.month - 1], now.year))
+        self["date"].setText("%s %d %s %d" % (weekdays[now.weekday()], now.day, months[now.month - 1], now.year))
 
     def setWindowTitle(self):
-        self.setTitle(_(u"منقذ اللغة العربية إصدار %s") % VER)
+        self.setTitle(_("منقذ اللغة العربية إصدار %s") % VER)
         if config.ArabicSavior.updateonline.value:
             self.checkupdates()
 
     def createConfigList(self):
         self.configChanged = True
-        self.set_active = getConfigListEntry(_(u"تفعيل وتعطيل المنقذ العربي"), config.ArabicSavior.active)
-        self.set_updateonline = getConfigListEntry(_(u"تفعيل وتعطيل خاصية التحديث المباشر"), config.ArabicSavior.updateonline)
-        self.set_keyname_enable = getConfigListEntry(_(u"تفعيل وتعطيل خاصية الزر السريع"), config.ArabicSavior.keyname_enable)
-        self.set_fonts = getConfigListEntry(_(u"اختيار الخط العربي - يمين/يسار"), config.ArabicSavior.fonts)
-        self.system_entry = getConfigListEntry(_(u"ok البحث عن الخطوط العربية في النظام - أضغط"), self.system_action)
-        self.online_entry = getConfigListEntry(_(u"ok تصفح وتحميل خطوط عربية جديدة من الإنترنت - أضغط"), self.online_action)
+        self.set_active = getConfigListEntry(_("تفعيل وتعطيل المنقذ العربي"), config.ArabicSavior.active)
+        self.set_updateonline = getConfigListEntry(_("تفعيل وتعطيل خاصية التحديث المباشر"), config.ArabicSavior.updateonline)
+        self.set_keyname_enable = getConfigListEntry(_("تفعيل وتعطيل خاصية الزر السريع"), config.ArabicSavior.keyname_enable)
+        self.set_fonts = getConfigListEntry(_("اختيار الخط العربي - يمين/يسار"), config.ArabicSavior.fonts)
+        self.system_entry = getConfigListEntry(_("ok البحث عن الخطوط العربية في النظام - أضغط"), self.system_action)
+        self.online_entry = getConfigListEntry(_("ok تصفح وتحميل خطوط عربية جديدة من الإنترنت - أضغط"), self.online_action)
 
         entries = [self.set_active, self.set_updateonline, self.set_keyname_enable,
                    self.set_fonts, self.system_entry, self.online_entry]
         self.capture_entry = None
         if config.ArabicSavior.keyname_enable.value:
-            self.capture_entry = getConfigListEntry(_(u"تعيين زر الريموت للزر السريع"), self.capture_action)
+            self.capture_entry = getConfigListEntry(_("تعيين زر الريموت للزر السريع"), self.capture_action)
             entries.insert(3, self.capture_entry)
         self["config"].list = entries
         try:
@@ -470,11 +479,12 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
         current = self["config"].getCurrent()
         if not current:
             return
-        if current[1] is self.system_action:
+        elem = current[1] if isinstance(current, (list, tuple)) and len(current) > 1 else current
+        if elem == self.system_action or elem is self.system_action:
             self.session.openWithCallback(self.systemFontSelected, ArabicSystemFonts)
-        elif current[1] is self.online_action:
+        elif elem == self.online_action or elem is self.online_action:
             self.openOnlineFonts()
-        elif current[1] is self.capture_action:
+        elif elem == self.capture_action or elem is self.capture_action:
             self.captureKey()
         else:
             self.keySave()
@@ -509,9 +519,9 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
             if isArabicFont(filename):
                 _write_saved_system_font(filename)
                 self.refreshFontChoices(filename)
-                self["preview_caption"].setText(_(u"تم اختيار خط النظام: %s") % os.path.basename(filename))
+                self["preview_caption"].setText(_("تم اختيار خط النظام: %s") % os.path.basename(filename))
             else:
-                self.session.open(MessageBox, _(u"الملف المحدد لا يحتوي على تغطية عربية كافية"), MessageBox.TYPE_ERROR, timeout=5)
+                self.session.open(MessageBox, _("الملف المحدد لا يحتوي على تغطية عربية كافية"), MessageBox.TYPE_ERROR, timeout=5)
         else:
             try:
                 config.ArabicSavior.fonts.value = self.set_fonts_value
@@ -522,7 +532,7 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
     def onlineFontDownloaded(self, filename=None):
         if filename:
             self.refreshFontChoices(filename)
-            self["preview_caption"].setText(_(u"تم تنزيل الخط: %s") % os.path.basename(filename))
+            self["preview_caption"].setText(_("تم تنزيل الخط: %s") % os.path.basename(filename))
         else:
             try:
                 config.ArabicSavior.fonts.value = self.set_fonts_value
@@ -534,7 +544,7 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
         if config.ArabicSavior.keyname_enable.value:
             self.session.openWithCallback(self.keyCaptured, KeyCaptureScreen)
         else:
-            self.session.open(MessageBox, _(u"فعّل خاصية الزر السريع أولاً"), MessageBox.TYPE_INFO, timeout=4)
+            self.session.open(MessageBox, _("فعّل خاصية الزر السريع أولاً"), MessageBox.TYPE_INFO, timeout=4)
 
     def keyCaptured(self, keyname=None):
         if keyname:
@@ -554,10 +564,10 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
     def activate(self):
         try:
             self.applyFont()
-            self["preview_caption"].setText(_(u"تم تفعيل الخط المختار"))
+            self["preview_caption"].setText(_("تم تفعيل الخط المختار"))
         except Exception as error:
             logdata("activate", error)
-            self.session.open(MessageBox, _(u"تعذر تفعيل الخط المحدد: %s") % error, MessageBox.TYPE_ERROR, timeout=5)
+            self.session.open(MessageBox, _("تعذر تفعيل الخط المحدد: %s") % error, MessageBox.TYPE_ERROR, timeout=5)
 
     def keySave(self):
         global FONTSTYPE
@@ -586,7 +596,7 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
         except Exception as error:
             logdata("keySave keymap error", error)
         if self.set_active_value != config.ArabicSavior.active.value or self.set_fonts_value != config.ArabicSavior.fonts.value or self.set_keyname_value != config.ArabicSavior.keyname.value:
-            self.session.openWithCallback(self.restart, MessageBox, _(u"تم تغيير الإعدادات، هل تريد إعادة تشغيل الانجيما الآن؟"))
+            self.session.openWithCallback(self.restart, MessageBox, _("تم تغيير الإعدادات، هل تريد إعادة تشغيل الانجيما الآن؟"))
         else:
             self.close(True)
 
@@ -635,7 +645,7 @@ class ArabicSaviorSetup(ConfigListScreen, Screen):
                 logdata("Updates", "No new version available")
             else:
                 self.session.openWithCallback(self.install, MessageBox,
-                    _(u"يتوفر إصدار جديد %s.\n\nهل تريد تثبيته الآن؟") % self.new_version,
+                    _("يتوفر إصدار جديد %s.\n\nهل تريد تثبيته الآن؟") % self.new_version,
                     MessageBox.TYPE_YESNO)
         except Exception as error:
             logdata("parse update version", error)
@@ -672,10 +682,10 @@ def panic(session, **kwargs):
         addFont(FONTSTYPE, "ArabicFont", 100, 1)
         logdata("panic", "quick activation applied")
         session.openWithCallback(lambda answer: restartEnigma(session, answer), MessageBox,
-            _(u"تم تفعيل الإعدادات السريعة بنجاح\n\nهل تريد إعادة تشغيل الانجيما الآن؟"), MessageBox.TYPE_YESNO)
+            _("تم تفعيل الإعدادات السريعة بنجاح\n\nهل تريد إعادة تشغيل الانجيما الآن؟"), MessageBox.TYPE_YESNO)
     except Exception as error:
         logdata("panic", error)
-        session.open(MessageBox, _(u"حدث خطأ أثناء التفعيل السريع"), MessageBox.TYPE_ERROR, timeout=4)
+        session.open(MessageBox, _("حدث خطأ أثناء التفعيل السريع"), MessageBox.TYPE_ERROR, timeout=4)
 
 
 def main(session, **kwargs):
@@ -704,8 +714,8 @@ def sessionstart(reason, session=None, **kwargs):
 def Plugins(**kwargs):
     result = []
     result.append(PluginDescriptor(where=[PluginDescriptor.WHERE_SESSIONSTART], fnc=sessionstart))
-    result.append(PluginDescriptor(icon="icon.png", name=_(u"منقذ اللغة العربية"),
-        description=_(u"إصلاح اللغة العربية والخطوط"), where=PluginDescriptor.WHERE_PLUGINMENU, fnc=main))
-    result.append(PluginDescriptor(name=_(u"منقذ اللغة العربية - تفعيل سريع"),
-        description=_(u"تفعيل آخر إعدادات الخط بسرعة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=panic))
+    result.append(PluginDescriptor(icon="icon.png", name=_("منقذ اللغة العربية"),
+        description=_("إصلاح اللغة العربية والخطوط"), where=PluginDescriptor.WHERE_PLUGINMENU, fnc=main))
+    result.append(PluginDescriptor(name=_("منقذ اللغة العربية - تفعيل سريع"),
+        description=_("تفعيل آخر إعدادات الخط بسرعة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=panic))
     return result
