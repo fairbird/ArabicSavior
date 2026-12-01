@@ -43,7 +43,7 @@ VER = getversioninfo()
 
 PLUGINPATH = os.path.dirname(os.path.abspath(__file__))
 FONTSDIR = os.path.join(PLUGINPATH, "fonts")
-PREVIEW_TEXT = _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if DreamOS() else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
 PREVIEW_ALIAS = "ArabicSaviorPreview"
 
 # Static TTF files are used deliberately for compatibility with older FreeType builds.
