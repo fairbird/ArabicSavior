@@ -20,6 +20,9 @@ from . import _
 from .compat import PY3
 from .FontUtils import isArabicFont
 
+def DreamOS():
+    return os.path.exists("/var/lib/dpkg/status")
+
 def getversioninfo():
     currversion = "1.0"
     version_file = resolveFilename(SCOPE_PLUGINS, "Extensions/ArabicSavior/version")
@@ -40,7 +43,7 @@ VER = getversioninfo()
 
 PLUGINPATH = os.path.dirname(os.path.abspath(__file__))
 FONTSDIR = os.path.join(PLUGINPATH, "fonts")
-PREVIEW_TEXT = _(u"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+PREVIEW_TEXT = _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
 PREVIEW_ALIAS = "ArabicSaviorPreview"
 
 # Static TTF files are used deliberately for compatibility with older FreeType builds.
@@ -126,7 +129,7 @@ def _responsive_skin():
     config_font = max(22, int(32 * scale * (ref_h / 1080.0)))
     preview_font = max(54, int(104 * scale * (ref_h / 1080.0)))
     button_font = max(26, int(36 * scale * (ref_h / 1080.0)))
-    return '''<screen name="ArabicFontsOnline" position="0,0" size="%d,%d" title="خطوط عربية من الإنترنت" backgroundColor="#16000000" flags="wfNoBorder">
+    skin = '''<screen name="ArabicFontsOnline" position="0,0" size="%d,%d" title="خطوط عربية من الإنترنت" backgroundColor="#16000000" flags="wfNoBorder">
 <widget name="brand" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#FFFFFF" backgroundColor="#16000000" transparent="1" valign="center" zPosition="1" />
 <widget name="version" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#9BB0C7" backgroundColor="#16000000" transparent="1" valign="center" zPosition="1" />
 <widget name="clock" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#FFFFFF" backgroundColor="#16000000" transparent="1" halign="right" valign="center" zPosition="1" />
@@ -157,6 +160,12 @@ def _responsive_skin():
         button_margin + button_w + button_gap, button_y, button_w, button_h, button_font
     )
 
+    if DreamOS():
+        import re
+        def clean_list_widget(match):
+            return re.sub(r' (?:font|secondfont|selectionColor)="[^"]*"', '', match.group(0))
+        skin = re.sub(r'<widget name="(?:config|list)"[^>]*>', clean_list_widget, skin)
+    return skin
 
 
 class ArabicFontsOnline(ConfigListScreen, Screen):
@@ -166,11 +175,11 @@ class ArabicFontsOnline(ConfigListScreen, Screen):
         choices = [(item[0], item[1]) for item in FONT_CATALOG]
         self.font_choice = ConfigSelection(default=choices[0][0], choices=choices)
         ConfigListScreen.__init__(self, [getConfigListEntry(_("اختيار الخط العربي"), self.font_choice)])
-        self["brand"] = Label(_(u"منقذ اللغة العربية"))
+        self["brand"] = Label(_("منقذ اللغة العربية"))
         self["version"] = Label(_("Version %s") % VER)
         self["clock"] = Label("")
         self["date"] = Label("")
-        self["paneltitle"] = Label(_(u"خطوط عربية من الإنترنت"))
+        self["paneltitle"] = Label(_("خطوط عربية من الإنترنت"))
         self["config"].list = [getConfigListEntry(_("اختيار الخط العربي"), self.font_choice)]
         self["config"].onSelectionChanged.append(self.previewSelected)
         self["Preview"] = Label(PREVIEW_TEXT)
@@ -218,10 +227,10 @@ class ArabicFontsOnline(ConfigListScreen, Screen):
 
     def updateClock(self):
         now = datetime.now()
-        weekdays = [_(u"الاثنين"), _(u"الثلاثاء"), _(u"الأربعاء"), _(u"الخميس"), _(u"الجمعة"), _(u"السبت"), _(u"الأحد")]
-        months = [_(u"يناير"), _(u"فبراير"), _(u"مارس"), _(u"أبريل"), _(u"مايو"), _(u"يونيو"), _(u"يوليو"), _(u"أغسطس"), _(u"سبتمبر"), _(u"أكتوبر"), _(u"نوفمبر"), _(u"ديسمبر")]
+        weekdays = [_("الاثنين"), _("الثلاثاء"), _("الأربعاء"), _("الخميس"), _("الجمعة"), _("السبت"), _("الأحد")]
+        months = [_("يناير"), _("فبراير"), _("مارس"), _("أبريل"), _("مايو"), _("يونيو"), _("يوليو"), _("أغسطس"), _("سبتمبر"), _("أكتوبر"), _("نوفمبر"), _("ديسمبر")]
         self["clock"].setText(now.strftime("%H:%M"))
-        self["date"].setText(u"%s %d %s %d" % (weekdays[now.weekday()], now.day, months[now.month - 1], now.year))
+        self["date"].setText("%s %d %s %d" % (weekdays[now.weekday()], now.day, months[now.month - 1], now.year))
 
     def selectedFont(self):
         selected = self.font_choice.value
