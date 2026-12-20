@@ -33,13 +33,25 @@ try:
 except Exception:
     from Components.ActionMap import loadKeymap as readKeymap
 
+BRANDVU="/proc/stb/info/vumodel"
+BLackHole="/usr/lib/enigma2/python/Blackhole"
+
 def DreamOS():
     return os.path.exists("/var/lib/dpkg/status")
-    
-PLUGINPATH = resolveFilename(SCOPE_PLUGINS, "Extensions/ArabicSavior")
+
+def BHVU():
+    if os.path.exists(BRANDVU) and os.path.exists(BLackHole):
+        return BHVU
+
+def VTI():
+    VTI = resolveFilename(SCOPE_PLUGINS, "SystemPlugins/VTIPanel/plugin.pyo")
+    if os.path.exists(VTI):
+        return VTI
+
+PLUGINPATH = (SCOPE_PLUGINS, "Extensions/ArabicSavior")
 FONTSDIR = os.path.join(PLUGINPATH, "fonts")
 FONT_SELECTION_FILE = "/etc/enigma2/ArabicSavior-font.txt"
-PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if DreamOS() else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if (DreamOS() or VTI() or BHVU()) else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
 PREVIEW_ALIAS = "ArabicSaviorPreview"
 
 
