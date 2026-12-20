@@ -26,6 +26,9 @@ BLackHole="/usr/lib/enigma2/python/Blackhole"
 def DreamOS():
     return os.path.exists("/var/lib/dpkg/status")
 
+def OPENVIX():
+    return os.path.exists("/usr/lib/enigma2/python/Plugins/SystemPlugins/ViX")
+
 def BHVU():
     if os.path.exists(BRANDVU) and os.path.exists(BLackHole):
         return BHVU
@@ -55,7 +58,7 @@ VER = getversioninfo()
 
 PLUGINPATH = os.path.dirname(os.path.abspath(__file__))
 FONTSDIR = os.path.join(PLUGINPATH, "fonts")
-PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if (DreamOS() or VTI() or BHVU()) else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if (DreamOS() or VTI() or BHVU() or OPENVIX()) else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
 PREVIEW_ALIAS = "ArabicSaviorPreview"
 
 # Static TTF files are used deliberately for compatibility with older FreeType builds.
