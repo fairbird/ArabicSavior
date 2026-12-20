@@ -52,7 +52,6 @@ def VTI():
     if os.path.exists(VTI):
         return VTI
 
-PLUGINPATH = (SCOPE_PLUGINS, "Extensions/ArabicSavior")
 FONTSDIR = os.path.join(PLUGINPATH, "fonts")
 FONT_SELECTION_FILE = "/etc/enigma2/ArabicSavior-font.txt"
 PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if (DreamOS() or VTI() or BHVU() or OPENVIX()) else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
