@@ -20,8 +20,20 @@ from . import _
 from .compat import PY3
 from .FontUtils import isArabicFont
 
+BRANDVU="/proc/stb/info/vumodel"
+BLackHole="/usr/lib/enigma2/python/Blackhole"
+
 def DreamOS():
     return os.path.exists("/var/lib/dpkg/status")
+
+def BHVU():
+    if os.path.exists(BRANDVU) and os.path.exists(BLackHole):
+        return BHVU
+
+def VTI():
+    VTI = resolveFilename(SCOPE_PLUGINS, "SystemPlugins/VTIPanel/plugin.pyo")
+    if os.path.exists(VTI):
+        return VTI
 
 def getversioninfo():
     currversion = "1.0"
@@ -43,7 +55,7 @@ VER = getversioninfo()
 
 PLUGINPATH = os.path.dirname(os.path.abspath(__file__))
 FONTSDIR = os.path.join(PLUGINPATH, "fonts")
-PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if DreamOS() else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
+PREVIEW_TEXT = _("بسم الله الرحمن الرحيم") if (DreamOS() or VTI() or BHVU()) else _("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
 PREVIEW_ALIAS = "ArabicSaviorPreview"
 
 # Static TTF files are used deliberately for compatibility with older FreeType builds.
