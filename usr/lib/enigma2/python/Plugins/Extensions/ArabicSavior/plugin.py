@@ -35,6 +35,7 @@ except Exception:
 
 BRANDVU="/proc/stb/info/vumodel"
 BLackHole="/usr/lib/enigma2/python/Blackhole"
+PLUGINPATH = resolveFilename(SCOPE_PLUGINS, "Extensions/ArabicSavior")
 
 def DreamOS():
     return os.path.exists("/var/lib/dpkg/status")
